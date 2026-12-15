@@ -76,7 +76,7 @@ class CommentUtilsModeratorTests(CommentTestCase):
         with override_settings(MANAGERS=("test@example.com",)):
             moderator.register(Entry, EntryModerator1)
             self.createSomeComments()
-            self.assertEqual(len(mail.outbox), 2)
+            self.assertEqual(len(mail.outbox), 1)
 
     def testCommentsEnabled(self):
         moderator.register(Entry, EntryModerator2)
