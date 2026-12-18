@@ -1,0 +1,5 @@
+{% autoescape off %}A comment has been posted on {{ content_object }}.
+
+Posted by {{ comment.name }}:
+{{ comment.comment }}
+{% endautoescape %}
