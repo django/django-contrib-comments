@@ -211,6 +211,23 @@ class CommentViewTests(CommentTestCase):
         self.client.post("/post/", dict(data, comment="My second comment."))
         self.assertEqual(Comment.objects.count(), 2)
 
+    def testRepostRemovedComment(self):
+        a = Article.objects.get(pk=1)
+        data = self.getValidData(a)
+        self.client.post("/post/", data)
+        removed = Comment.objects.get()
+        removed.is_removed = True
+        removed.save(update_fields=["is_removed"])
+
+        response = self.client.post("/post/", data)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Comment.objects.count(), 2)
+        self.assertTrue(Comment.objects.get(pk=removed.pk).is_removed)
+        self.assertEqual(Comment.objects.get(is_removed=False).comment, removed.comment)
+
+        self.client.post("/post/", data)
+        self.assertEqual(Comment.objects.count(), 2)
+
     def testCommentSignals(self):
         """Test signals emitted by the comment posting view"""
 

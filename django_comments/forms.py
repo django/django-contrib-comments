@@ -163,6 +163,7 @@ class CommentDetailsForm(CommentSecurityForm):
             user_name=new.user_name,
             user_email=new.user_email,
             user_url=new.user_url,
+            is_removed=False,
         )
         for old in possible_duplicates:
             if old.submit_date.date() == new.submit_date.date() and old.comment == new.comment:
