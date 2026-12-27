@@ -1,3 +1,4 @@
+from django.contrib.sites.models import Site
 from django.core import mail
 from django.test.utils import override_settings
 
@@ -73,10 +74,31 @@ class CommentUtilsModeratorTests(CommentTestCase):
         self.assertRaises(AlreadyModerated, moderator.register, Entry, EntryModerator1)
 
     def testEmailNotification(self):
-        with override_settings(MANAGERS=("test@example.com",)):
+        with override_settings(MANAGERS=(("Manager", "test@example.com"),)):
             moderator.register(Entry, EntryModerator1)
             self.createSomeComments()
             self.assertEqual(len(mail.outbox), 2)
+            self.assertEqual(mail.outbox[0].to, ["test@example.com"])
+
+    @override_settings(MANAGERS=(("Default", "default@example.com"),))
+    def testSiteSpecificEmailNotification(self):
+        class SiteModerator(EntryModerator1):
+            def get_email_recipients(self, comment, content_object, request):
+                return [f"moderator@{comment.site.domain}"]
+
+        moderator.register(Entry, SiteModerator)
+        first = Site.objects.get(pk=1)
+        second = Site.objects.create(domain="second.example.com", name="Second")
+        entry = Entry.objects.get(pk=1)
+        for site in (first, second):
+            with self.settings(SITE_ID=site.pk):
+                self.client.post(
+                    "/post/", dict(self.getValidData(entry), comment=site.domain)
+                )
+        self.assertEqual(
+            [message.to for message in mail.outbox],
+            [[f"moderator@{first.domain}"], ["moderator@second.example.com"]],
+        )
 
     def testCommentsEnabled(self):
         moderator.register(Entry, EntryModerator2)

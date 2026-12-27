@@ -235,6 +235,10 @@ class CommentModerator:
                 return True
         return False
 
+    def get_email_recipients(self, comment, content_object, request):
+        """Return the email addresses that should receive notifications."""
+        return [manager_tuple[1] for manager_tuple in settings.MANAGERS]
+
     def email(self, comment, content_object, request):
         """
         Send email notification of a new comment to site staff when email
@@ -243,7 +247,7 @@ class CommentModerator:
         """
         if not self.email_notification:
             return
-        recipient_list = [manager_tuple[1] for manager_tuple in settings.MANAGERS]
+        recipient_list = self.get_email_recipients(comment, content_object, request)
         t = loader.get_template('comments/comment_notification_email.txt')
         c = {
             'comment': comment,
