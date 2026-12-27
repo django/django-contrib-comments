@@ -70,3 +70,12 @@ class CustomCommentTest(CommentTestCase):
     def getGetApproveURL(self):
         c = Comment(id=12345)
         self.assertEqual(django_comments.get_approve_url(c), "/approve/12345/")
+
+
+@modify_settings(INSTALLED_APPS={
+    'remove': 'custom_comments',
+    'append': 'custom_comments.apps.CustomCommentsConfig',
+})
+@override_settings(COMMENTS_APP='custom_comments.apps.CustomCommentsConfig')
+class CustomCommentAppConfigTests(CustomCommentTest):
+    pass

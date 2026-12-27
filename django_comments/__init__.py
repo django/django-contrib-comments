@@ -13,8 +13,16 @@ def get_comment_app():
     """
     Get the comment app (i.e. "django_comments") as defined in the settings
     """
-    # Make sure the app's in INSTALLED_APPS
+    # Resolve an installed AppConfig class path to its application package.
     comments_app = get_comment_app_name()
+    for app_config in global_apps.get_app_configs():
+        config_class = type(app_config)
+        config_path = '%s.%s' % (config_class.__module__, config_class.__qualname__)
+        if comments_app == config_path:
+            comments_app = app_config.name
+            break
+
+    # Make sure the app's in INSTALLED_APPS
     if not global_apps.is_installed(comments_app):
         raise ImproperlyConfigured(
             "The COMMENTS_APP (%r) must be in INSTALLED_APPS" % comments_app
