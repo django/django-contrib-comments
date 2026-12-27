@@ -160,6 +160,13 @@ object the comment will be attached to, and ``request``, which is the
     site staff or moderators, this method is responsible for
     sending the email.
 
+.. method:: CommentModerator.get_email_recipients(comment, content_object, request)
+
+    Return the email addresses that should receive comment notifications.
+    By default, this returns the addresses in :setting:`MANAGERS`.
+    Override this method to select recipients based on the comment's site,
+    content object or request without replacing the email sending logic.
+
 .. method:: CommentModerator.moderate(comment, content_object, request)
 
     Should return ``True`` if the comment should be moderated (in
