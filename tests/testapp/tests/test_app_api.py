@@ -30,11 +30,11 @@ class CommentAppAPITests(CommentTestCase):
         c = Comment(id=12345)
         self.assertEqual(django_comments.get_flag_url(c), "/flag/12345/")
 
-    def getGetDeleteURL(self):
+    def testGetDeleteURL(self):
         c = Comment(id=12345)
         self.assertEqual(django_comments.get_delete_url(c), "/delete/12345/")
 
-    def getGetApproveURL(self):
+    def testGetApproveURL(self):
         c = Comment(id=12345)
         self.assertEqual(django_comments.get_approve_url(c), "/approve/12345/")
 
@@ -63,11 +63,11 @@ class CustomCommentTest(CommentTestCase):
         c = Comment(id=12345)
         self.assertEqual(django_comments.get_flag_url(c), "/flag/12345/")
 
-    def getGetDeleteURL(self):
+    def testGetDeleteURL(self):
         c = Comment(id=12345)
         self.assertEqual(django_comments.get_delete_url(c), "/delete/12345/")
 
-    def getGetApproveURL(self):
+    def testGetApproveURL(self):
         c = Comment(id=12345)
         self.assertEqual(django_comments.get_approve_url(c), "/approve/12345/")
 
