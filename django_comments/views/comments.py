@@ -100,6 +100,11 @@ def post_comment(request, next=None, using=None):
 
     # Otherwise create the comment
     comment = form.get_comment_object(site_id=get_current_site(request).id)
+    # The form returns the existing comment when it detects a duplicate.
+    if not comment._state.adding:
+        return next_redirect(request, fallback=next or 'comments-comment-done',
+                             c=comment._get_pk_val())
+
     comment.ip_address = request.META.get("REMOTE_ADDR", None) or None
     if request.user.is_authenticated:
         comment.user = request.user

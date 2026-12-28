@@ -211,6 +211,27 @@ class CommentViewTests(CommentTestCase):
         self.client.post("/post/", dict(data, comment="My second comment."))
         self.assertEqual(Comment.objects.count(), 2)
 
+    def testDuplicateCommentDoesNotEmitPostingSignals(self):
+        received = []
+
+        def receive(sender, comment, signal, **kwargs):
+            received.append((signal, comment.pk))
+
+        for signal in (signals.comment_will_be_posted, signals.comment_was_posted):
+            signal.connect(receive, sender=Comment)
+            self.addCleanup(signal.disconnect, receive, sender=Comment)
+        data = self.getValidData(Article.objects.get(pk=1))
+        first = self.client.post("/post/", data, REMOTE_ADDR="192.0.2.1")
+        duplicate = self.client.post("/post/", data, REMOTE_ADDR="192.0.2.2")
+
+        self.assertEqual(first.status_code, 302)
+        self.assertEqual(duplicate.status_code, 302)
+        self.assertEqual(first["Location"], duplicate["Location"])
+        comment = Comment.objects.get()
+        self.assertEqual(comment.ip_address, "192.0.2.1")
+        self.assertEqual(received, [(signals.comment_will_be_posted, None),
+                                    (signals.comment_was_posted, comment.pk)])
+
     def testCommentSignals(self):
         """Test signals emitted by the comment posting view"""
 
