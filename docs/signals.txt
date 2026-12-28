@@ -47,7 +47,8 @@ comment_was_posted
 .. data:: django_comments.signals.comment_was_posted
    :module:
 
-Sent just after the comment is saved.
+Sent just after the comment is saved. If a duplicate submission returns an
+existing comment, neither this signal nor ``comment_will_be_posted`` is sent.
 
 Arguments sent with this signal:
 
