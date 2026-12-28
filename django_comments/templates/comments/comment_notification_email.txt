@@ -1,0 +1,5 @@
+{% load i18n %}{% autoescape off %}{% blocktrans with object=content_object %}A comment has been posted on {{ object }}.{% endblocktrans %}
+
+{% blocktrans with commenter=comment.name %}Posted by {{ commenter }}:{% endblocktrans %}
+{{ comment.comment }}
+{% endautoescape %}

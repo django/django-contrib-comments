@@ -1,4 +1,5 @@
 from django.core import mail
+from django.test import RequestFactory
 from django.test.utils import override_settings
 
 from django_comments.models import Comment
@@ -77,6 +78,20 @@ class CommentUtilsModeratorTests(CommentTestCase):
             moderator.register(Entry, EntryModerator1)
             self.createSomeComments()
             self.assertEqual(len(mail.outbox), 2)
+
+    @override_settings(MANAGERS=(("Staff", "test@example.com"),))
+    def testEmailNotificationDefaultTemplate(self):
+        moderator.register(Entry, EntryModerator1)
+        entry = Entry.objects.get(pk=1)
+        comment = Comment(
+            user_name="Jane & Alex",
+            comment="A long comment with <special> characters. " * 3,
+        )
+        EntryModerator1(Entry).email(comment, entry, RequestFactory().get("/"))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn(str(entry), mail.outbox[0].body)
+        self.assertIn(comment.name, mail.outbox[0].body)
+        self.assertIn(comment.comment, mail.outbox[0].body)
 
     def testCommentsEnabled(self):
         moderator.register(Entry, EntryModerator2)
