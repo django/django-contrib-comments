@@ -221,15 +221,16 @@ class CommentViewTests(CommentTestCase):
             signal.connect(receive, sender=Comment)
             self.addCleanup(signal.disconnect, receive, sender=Comment)
         data = self.getValidData(Article.objects.get(pk=1))
-        first = self.client.post("/post/", data)
-        duplicate = self.client.post("/post/", data)
+        first = self.client.post("/post/", data, REMOTE_ADDR="192.0.2.1")
+        duplicate = self.client.post("/post/", data, REMOTE_ADDR="192.0.2.2")
 
         self.assertEqual(first.status_code, 302)
         self.assertEqual(duplicate.status_code, 302)
         self.assertEqual(first["Location"], duplicate["Location"])
-        pk = Comment.objects.get().pk
+        comment = Comment.objects.get()
+        self.assertEqual(comment.ip_address, "192.0.2.1")
         self.assertEqual(received, [(signals.comment_will_be_posted, None),
-                                    (signals.comment_was_posted, pk)])
+                                    (signals.comment_was_posted, comment.pk)])
 
     def testCommentSignals(self):
         """Test signals emitted by the comment posting view"""
