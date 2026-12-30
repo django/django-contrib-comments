@@ -75,6 +75,19 @@ class CommentFormTests(CommentTestCase):
         c = f.get_comment_object(site_id=self.site_2.id)
         self.assertEqual(c.site_id, self.site_2.id)
 
+    def testDuplicateCommentsAreScopedToSite(self):
+        form = self.testValidPost()
+        first = form.get_comment_object(site_id=settings.SITE_ID)
+        first.save()
+
+        second = form.get_comment_object(site_id=self.site_2.id)
+        self.assertIsNone(second.pk)
+        self.assertEqual(second.site_id, self.site_2.id)
+        second.save()
+
+        self.assertEqual(form.get_comment_object(site_id=settings.SITE_ID), first)
+        self.assertEqual(form.get_comment_object(site_id=self.site_2.id), second)
+
     def testProfanities(self):
         """Test COMMENTS_ALLOW_PROFANITIES and PROFANITIES_LIST settings"""
         a = Article.objects.get(pk=1)
